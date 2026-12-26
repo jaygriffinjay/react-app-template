@@ -9,4 +9,6 @@ bun install
 bun dev
 ```
 
+Deploys to Vercel as is: import the repo, no settings to change. The app is static, and the API runs as a function at `/api/trpc`.
+
 Conventions are in [CLAUDE.md](CLAUDE.md).
