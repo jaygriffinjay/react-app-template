@@ -16,7 +16,7 @@ export default defineConfig({
   server: {
     port: WEB_PORT,
     strictPort: true,
-    proxy: { "/trpc": `http://localhost:${SERVER_PORT}` },
+    proxy: { "/api": `http://localhost:${SERVER_PORT}` },
   },
   test: {
     environment: "jsdom",

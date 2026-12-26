@@ -1,10 +1,7 @@
-import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { SERVER_PORT } from "./config";
-import { appRouter } from "./router";
+import { handleTrpc } from "./handler";
 
-const server = Bun.serve({
-  port: SERVER_PORT,
-  fetch: (req) => fetchRequestHandler({ endpoint: "/trpc", req, router: appRouter }),
-});
+// Local development only. On Vercel, api/trpc.ts serves the same router.
+const server = Bun.serve({ port: SERVER_PORT, fetch: handleTrpc });
 
 console.log(`tRPC server on ${server.url}`);

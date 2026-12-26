@@ -1,19 +1,20 @@
 ---
 description: "Use when writing or editing the API: the Bun server, tRPC procedures, Zod schemas, or the client that calls them."
-applyTo: "{server/**,src/lib/trpc.ts}"
-paths: ["server/**", "src/lib/trpc.ts"]
+applyTo: "{api/**,server/**,src/lib/trpc.ts}"
+paths: ["api/**", "server/**", "src/lib/trpc.ts"]
 ---
 
 # API (tRPC + Zod)
 
-The Bun server in `server/` serves a tRPC router at `/trpc`. In dev, Vite proxies `/trpc` to it. Both ports come from one number, `BASE_PORT` in `server/config.ts`: the web app runs on it and the server on the next one up. Each project gets its own base (3200, 3210, 3220, ...) so they never collide; Vite uses `strictPort`, so a taken port is an error, not a silent move. The browser never imports server code.
+The tRPC router is served at `/api/trpc`, in dev and in production. In dev, the Bun server (`server/index.ts`) serves it and Vite proxies `/api` to it. On Vercel, the function `api/trpc.ts` does. Both call `handleTrpc` in `server/handler.ts`. Both ports come from one number, `BASE_PORT` in `server/config.ts`: the web app runs on it and the server on the next one up. Each project gets its own base (3200, 3210, 3220, ...) so they never collide; Vite uses `strictPort`, so a taken port is an error, not a silent move. The browser never imports server code.
 
 ## Rules
 
 1. **Every procedure is in `server/router.ts`** (split into sub-routers in their own files once it grows, merged there), built from `publicProcedure` in `server/trpc.ts`.
 2. **Every input is a Zod schema**, passed to `.input()`. Never trust the shape of a request. Outputs are plain, serializable values.
 3. **The client imports only `type AppRouter`** (`import type`), never a value from `server/`. Keep it that way, or server code ends up in the browser bundle.
-4. **Call procedures with `useTRPC()`** and TanStack Query: `useQuery(trpc.x.queryOptions(input))`, `useMutation(trpc.x.mutationOptions())`. Don't use `fetch` against `/trpc` directly.
+4. **Call procedures with `useTRPC()`** and TanStack Query: `useQuery(trpc.x.queryOptions(input))`, `useMutation(trpc.x.mutationOptions())`. Don't use `fetch` against `/api/trpc` directly.
 5. **Queries read, mutations write.** A procedure that changes anything is a `.mutation()`.
 6. **Test procedures through `appRouter.createCaller({})`**, with no HTTP (see `tests.instructions.md`). Add a context to `initTRPC` only when a procedure needs one (the user, a database), and pass it to `createCaller`.
 7. **Secrets and environment values are read only in `server/`** and never exposed to the client. Only variables prefixed `VITE_` reach the browser, and they are public.
+8. **Code the Vercel function loads runs on Node.** In `api/` and everything it imports from `server/`, write relative imports with a `.js` extension (`./router.js` for `router.ts`), don't use the `@/` alias, and don't use `Bun` APIs. `server/index.ts` and `server/config.ts` are dev only, so they're exempt.

@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "check": "biome check .",
     "fix": "biome check --write .",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

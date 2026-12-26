@@ -6,8 +6,8 @@ import type { AppRouter } from "../../server/router";
 export const queryClient = new QueryClient();
 
 export const trpcClient = createTRPCClient<AppRouter>({
-  // Vite proxies /trpc to the Bun server in dev
-  links: [httpBatchLink({ url: "/trpc" })],
+  // Vite proxies /api to the Bun server in dev; on Vercel it's a function (api/trpc.ts)
+  links: [httpBatchLink({ url: "/api/trpc" })],
 });
 
 export const { TRPCProvider, useTRPC } = createTRPCContext<AppRouter>();

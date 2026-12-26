@@ -8,7 +8,7 @@ You are an AI assistant helping build a modern client-side web app. Follow these
 - **Components**: shadcn/ui (Base UI, `base-rhea` style) + custom typography components
 - **Theming**: One theme, defined in `:root` in globals.css. The app is dark-toned (navy + blue), but there are no light/dark modes and no theme switcher.
 - **Colors**: oklch or hex, single palette of CSS variables in `:root`
-- **API**: tRPC 11 on a small Bun server (`server/`), TanStack Query on the client, Zod 4 for every input
+- **API**: tRPC 11 at `/api/trpc`, on a small Bun server in dev and a Vercel function in production (same router, in `server/`), TanStack Query on the client, Zod 4 for every input
 - **Tests**: Vitest (jsdom, Testing Library)
 - **Lint and format**: Biome
 - **Utilities**: `cn()` from `@/lib/utils` (clsx + tailwind-merge)
@@ -33,7 +33,10 @@ You are an AI assistant helping build a modern client-side web app. Follow these
 ## File Structure
 
 ```
-server/             # Bun server: index.ts (entry), config.ts (port), trpc.ts, router.ts
+api/trpc.ts         # The API as a Vercel function (production)
+server/             # The API: router.ts, trpc.ts, handler.ts (shared by both entries),
+                    # index.ts (the Bun server, dev only), config.ts (port)
+vercel.json         # Sends /api/trpc/* to the function and page URLs to index.html
 src/
   main.tsx          # Router, Query and tRPC providers
   routes/           # Pages (TanStack Router, file-based); __root.tsx is the shell
@@ -50,7 +53,7 @@ src/
 
 ## Commands
 
-- `bun dev`: Vite and the tRPC server together (Vite proxies `/trpc` to the server)
+- `bun dev`: Vite and the tRPC server together (Vite proxies `/api` to the server)
 - `bun run test` (Vitest, watch) or `bun run test:run`. A plain `bun test` is Bun's own runner, not Vitest.
 - `bun run check` / `bun run fix`: Biome lint and format (the Stop hook already does this; run by hand only for a one-off)
 - `bun run build`: typecheck, then production build
